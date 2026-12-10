@@ -5,8 +5,8 @@ import { validateHint, getHint } from './hint.js'
 const app = express()
 const pool = makePool()
 const info = dbInfo()
-const PORT = Number(process.env.PORT || 3000)
-const origins = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173').split(',').map(x => x.trim().replace(/\/+$/, ''))
+const PORT = Number(process.env.PORT || 3001)
+const origins = (process.env.ALLOWED_ORIGIN || 'http://localhost:5174').split(',').map(x => x.trim().replace(/\/+$/, ''))
 const startedAt = new Date().toISOString()
 app.disable('x-powered-by')
 app.use((req,res,next) => {
