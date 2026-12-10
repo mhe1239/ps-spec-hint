@@ -1,6 +1,6 @@
 # 메모 최대 길이 20자
 
-상태: 스펙 준비·구현 전.
+상태: 구현(002·003 함께, 2~20자, RELEASE min-length-2)·로컬 단위 테스트 통과. DB 저장(201)·화면·배포 미확인.
 
 [PRD](PRD.md) → [스펙](specs/behavior.md) → [검증](verification.md) → [회고](retrospective.md).
 
