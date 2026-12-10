@@ -1,6 +1,6 @@
 # 001 첫 출시 — 역질문 힌트
 
-상태: 서버·화면 구현. 실제 키(NIM super-vl-120b)로 준비 사례 10건 2회 통과(verification.md). 실제 사례 6건 원문·배포 미확인.
+상태: 서버·화면 구현. 실제 키(NIM super-vl-120b)로 준비 사례 10건 2회 통과. 배포(Vercel+Render+Neon) 완료, PC·휴대폰에서 역질문 동작 확인(verification.md). 실제 사례 6건 원문 미확인.
 
 [PRD](PRD.md) → [힌트 스펙](specs/hint.md) → [검증](verification.md) → [회고](retrospective.md). 기존 메모 키트 스펙: [behavior.md](specs/behavior.md).
 
