@@ -1,0 +1,31 @@
+// 역질문 힌트. 키는 서버에만 있다. 거르기 판단도 서버가 한다.
+import { useState } from 'react'
+import { API_URL } from './api.js'
+
+export default function Hint() {
+  const [problem, setProblem] = useState(''), [code, setCode] = useState('')
+  const [hint, setHint] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  async function ask(e) {
+    e.preventDefault()
+    if (!problem.trim() || !code.trim()) return setError('문제와 코드를 모두 입력하세요')
+    setBusy(true); setError(''); setHint(null)
+    try {
+      const r = await fetch(API_URL + '/api/hint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problem, code }), signal: AbortSignal.timeout(120000) })
+      const b = await r.json().catch(() => null)
+      if (!r.ok || !b) throw Error(b?.error || `응답 오류 ${r.status}`)
+      setHint(b)
+    } catch (e) { setError(e.name === 'TimeoutError' ? '응답이 너무 오래 걸립니다. 다시 시도하세요' : e.message) }
+    finally { setBusy(false) }
+  }
+  return (
+    <form onSubmit={ask} className="hint">
+      <h1>막힌 지점 역질문</h1>
+      <p className="where">정답·반례·수정 코드는 주지 않습니다. 스스로 점검할 질문 1개만 드립니다.</p>
+      <label>문제 설명<textarea rows={5} value={problem} onChange={e => setProblem(e.target.value)} /></label>
+      <label>현재 코드<textarea rows={10} value={code} onChange={e => setCode(e.target.value)} spellCheck={false} className="code" /></label>
+      <button disabled={busy}>{busy ? '질문 만드는 중…' : '역질문 받기'}</button>
+      {error && <p role="alert" style={{ color: '#b83232' }}>{error}</p>}
+      {hint && <p className="answer" aria-live="polite">{hint.text}</p>}
+    </form>
+  )
+}
