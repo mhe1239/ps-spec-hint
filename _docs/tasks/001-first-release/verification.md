@@ -5,5 +5,6 @@
 |---|---|---|---|
 | 2026-12-10 로컬, NIM super-vl-120b, 커밋 9ec2461 이후 미커밋 | `npm run hint:verify` 10건(실제 대체 6 + 경계 4) 2회 | 2회 모두: 규칙 기준 최종 위반 0/10, 유형(question/check) 일치 10/10, 안전 질문 폴백 1/10(경계2), 1건당 약 1~3초 | ① 실제 사례 6건(근거.md) 원문으로 교체 ② 실제2(나이트) 질문이 "방문 여부 확인"을 직접 언급 — ③ 수정 방법 지목에 가까운지 사람 판단 필요 |
 | 2026-12-10 Neon(M14), 커밋 4df10dd | `npm run db:migrate:cloud --prefix apps/server` (.env.cloud.local, 미커밋) | `적용: 001_records.sql`·`마이그레이션 완료`. 조회: 표 records·schema_migrations, records 열 id bigint·body text·created_at timestamptz, 적용 기록 001_records.sql 1건, records 0행(로컬 메모는 복사되지 않음) | Neon 대시보드 캡처는 직접 |
+| 2026-12-10 배포 Render(/health commit b16a08b)+Vercel(ps-spec-hint-4orh)+Neon | ① Vercel 화면 브라우저 접속 ② Vercel Origin으로 GET·preflight ③ 공개 /api/hint 1건(합 오버플로 사례) | ① release min-length-2, 상태바 서버 응답함·DB Neon 연결됨. 키 넣기 전 역질문 → "서버에 AI 키가 설정되지 않았습니다" ② ACAO가 Vercel 주소로 옴 ③ 키 넣은 뒤 200, 약 6초, question "지금 고른 자료형이 모든 입력의 합을 담을 수 있다고 확신하나요?" | 키 넣은 뒤 Vercel 화면에서 역질문·휴대폰 확인, 좁은 화면에서 상태바가 버튼을 가리는지 |
 
 로컬·배포 결과를 구분한다. 검증 스크립트는 메모를 실제 추가한다. 원래 데이터는 삭제하지 않는다.
