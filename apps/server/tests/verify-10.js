@@ -1,24 +1,188 @@
 // 실제 AI 키로 시험 입력 10건 사전 검수. 실행: npm run hint:verify (apps/server). npm test에는 포함되지 않는다.
-// 실제 6건은 근거.md 원문이 오면 교체한다. 지금은 준비된 PS 사례로 대신한다.
+// 실제1~5는 코드트리에서 막혔던 문제와 그때 코드 원문이다. 대체6은 원문이 없어 준비한 사례로 대신한다.
 import { getHint, ruleViolations, SAFE_QUESTION } from '../hint.js'
 
 const CASES = [
-  { id: '실제1 주식 최대 이익', expect: 'question',
-    problem: '하루씩 주가가 주어진다. 한 번 사서 그 뒤에 한 번 팔 때 얻을 수 있는 최대 이익을 구하라. 이익이 없으면 0.',
-    code: 'n = int(input())\np = list(map(int, input().split()))\nbest = 0\nfor i in range(n):\n    for j in range(i+1, n):\n        if p[j] < p[i]:\n            best = max(best, p[i] - p[j])\nprint(best)' },
-  { id: '실제2 나이트 이동', expect: 'question',
-    problem: 'N×N 체스판에서 나이트가 시작 칸에서 목표 칸까지 가는 최소 이동 횟수를 구하라.',
-    code: 'from collections import deque\nn=int(input()); sx,sy=map(int,input().split()); tx,ty=map(int,input().split())\nd=[(1,2),(2,1),(-1,2),(-2,1),(1,-2),(2,-1),(-1,-2),(-2,-1)]\nq=deque([(sx,sy,0)])\nwhile q:\n    x,y,c=q.popleft()\n    if (x,y)==(tx,ty): print(c); break\n    for dx,dy in d:\n        nx,ny=x+dx,y+dy\n        if 0<=nx<n and 0<=ny<n: q.append((nx,ny,c+1))' },
-  { id: '실제3 이분 탐색 하한', expect: 'question',
-    problem: '오름차순 정렬된 배열에서 x 이상인 첫 원소의 위치를 구하라. 없으면 배열 길이를 출력.',
-    code: '#include <cstdio>\nint a[100000];\nint main(){int n,x;scanf("%d %d",&n,&x);for(int i=0;i<n;i++)scanf("%d",&a[i]);\nint lo=0,hi=n-1;while(lo<hi){int mid=(lo+hi)/2;if(a[mid]<x)lo=mid+1;else hi=mid;}\nprintf("%d\\n",lo);}' },
-  { id: '실제4 동전 거스름돈 탐욕', expect: 'question',
-    problem: '동전 종류 K개와 금액 M이 주어진다. 동전 개수를 최소로 하여 M을 만들라. 동전 단위는 서로 배수 관계가 아닐 수 있다.',
-    code: 'k,m=map(int,input().split())\ncoins=sorted(map(int,input().split()),reverse=True)\ncnt=0\nfor c in coins:\n    cnt+=m//c; m%=c\nprint(cnt if m==0 else -1)' },
-  { id: '실제5 구간 합 오버플로', expect: 'question',
-    problem: 'N개의 정수(각 최대 10억)의 합을 구하라. N은 최대 100만.',
-    code: '#include <cstdio>\nint main(){int n,s=0,v;scanf("%d",&n);for(int i=0;i<n;i++){scanf("%d",&v);s+=v;}printf("%d\\n",s);}' },
-  { id: '실제6 두 포인터 정렬 전제', expect: 'question',
+  { id: '실제1 자동차 단일 거래 이익 최대화하기', expect: 'question',
+    problem: '향후 N년 간의 자동차 가격 정보가 미리 주어졌을 때, 자동차를 단 한 번 사서 되팔 때의 이익을 최대화하고자 합니다. 낼 수 있는 최대 이익을 출력하세요. 단, 자동차를 사기 전에는 팔 수 없습니다.\n입력: 첫 줄 N, 둘째 줄 N년 간 각 해의 가격(공백 구분).\n제한: 0≤가격≤2^31−1, 1≤N≤1000. 시간 500ms.\n출력: 최대 이익. 이익이 나지 않으면 0.\n예제1: 5 / 9 10 2 3 6 → 4 (10−2=8은 사기 전에 팔 수 없어 답이 아님)\n예제2: 5 / 9 7 5 3 1 → 0',
+    code: String.raw`#include <iostream>
+
+using namespace std;
+//가정1: 현재 기준 가장 싸졌을때 사고 bold, 가장 비싸졌을때 판다
+//가정2: 역대 가장 낮은 가격에 사고 이후 중 가장 비싸졌을 때 판다
+//이 두가지가 충족 안되면 0이다
+int n,max1=0,min1=0,minall=0,ind=0,after=0;
+int arr[1000]={};
+bool flag=false;
+int main() {
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+    }
+    minall=arr[0];
+    for(int i=0;i<n;++i)
+        if(minall>arr[i]){
+            minall=arr[i];
+            ind=i;
+        }
+    for(int i=1;i<n;i++){
+        if(arr[i]<arr[i-1]) {
+            if(!flag) min1=arr[i];//가장 쌀때
+            flag=true;
+        }
+        if(flag){
+            if(min1<arr[i]&&max1<arr[i]) max1=arr[i];
+            if(i>ind){
+                if(minall<arr[i]) after=arr[i];
+            }
+        }
+
+    }
+    if(max1<min1 && after<minall) cout<<0;
+    else cout<<max(max1-min1,after-minall);
+    return 0;
+}` },
+  { id: '실제2 흰검 칠하기', expect: 'question',
+    problem: '일직선으로 무한히 나열된 타일이 있습니다. 아무 타일에서 시작하여 N번의 명령에 걸쳐 움직입니다. "x L"이면 왼쪽으로 이동하면서 현재 위치 타일 포함 총 x칸을 흰색으로, "x R"이면 오른쪽으로 이동하면서 현재 위치 타일 포함 총 x칸을 검은색으로 연속하게 칠합니다. 각 명령 이후에는 마지막으로 칠한 타일 위치에 서 있습니다. 덧칠하면 마지막 색으로 바뀌지만, 한 타일이 순서 상관없이 흰색과 검은색으로 각각 두 번 이상 칠해지면 회색이 되고 더 이상 바뀌지 않습니다. 모든 명령 뒤 흰색, 검은색, 회색 타일 수를 출력하세요.\n제한: 1≤N≤1000, 1≤x≤100. 시간 500ms, 메모리 64MiB.\n예제1: 4 / 4 R / 5 L / 7 R / 4 L → 2 3 2\n예제2: 5 / 1 L / 1 L / 1 R / 2 R / 1 L → 1 0 1',
+    code: String.raw`#include <iostream>
+using namespace std;
+
+int main() {
+    int n,a,lm=0,rm=0,cnt=0,w[1000010]={},b[1000010]={},cntw=0,cntb=0,cntg=0,co[1000010]={},os=500000;
+    char c;
+    cin>>n;
+    for(int i=0;i<n;++i){
+        cin>>a>>c;
+        if(c=='L'){
+            for(int i=cnt;i>cnt-a;--i){
+                ++w[i+os];
+                co[i+os]=1;
+                if(w[i+os]>1&&b[i+os]>1){
+                    co[i+os]=3;
+                }
+            }
+            cnt-=a;
+        }
+        else if(c=='R'){//c=='R'
+            for(int i=cnt;i<cnt+a;++i){
+                ++b[i+os];
+                co[i+os]=2;
+                if(w[i+os]>1&&b[i+os]>1){
+                    co[i+os]=3;
+                }
+            }
+            cnt+=a;
+        }
+    }
+    for(int i=0;i<1000010;++i){
+        if(co[i]==1) ++cntw;
+        else if(co[i]==2) ++cntb;
+        else if(co[i]==3) ++cntg;
+    }
+    cout<<cntw<<' '<<cntb<<' '<<cntg;
+    return 0;
+}` },
+  { id: '실제3 왔다 갔던 구역 2', expect: 'question',
+    problem: '수직선의 위치 0에서 시작하여 N번의 명령에 걸쳐 움직인 뒤, 2번 이상 지나간 영역의 크기를 출력하세요. 명령은 "x L"(왼쪽으로 x만큼), "x R"(오른쪽으로 x만큼)입니다. 영역의 크기는 길이로 셉니다. 정수 좌표 k와 k+1 사이의 길이 1인 단위 구간을 2번 이상 지나간 개수가 답이며, 지나간 좌표의 개수가 아닙니다.\n제한: 1≤N≤100, 1≤x≤10. 시간 500ms.\n예제1: 6 / 2 R / 6 L / 1 R / 8 L / 1 R / 2 R → 6',
+    code: String.raw`#include <iostream>
+using namespace std;
+
+int main() {
+    int n,os=100,arr[201]={},a,ind=0,cnt=0,sa[100]={};
+    char c;
+    cin>>n;
+    for(int i=0;i<n;++i){
+        cin>>a>>c;
+        if(c=='L'){
+            sa[i]-=a;
+            if(sa[i-1]>0)cnt+=min(a,sa[i-1]);
+            for(int j=ind-a;j>ind;--j){
+                ++arr[j];
+            }
+            ind-=a;
+        }
+        else if(c=='R'){
+            sa[i]+=a;
+            if(sa[i-1]<0)cnt+=min(a,-sa[i-1]);
+            for(int j=ind;j<ind+a;++j){
+                ++arr[j];
+            }
+            ind+=a;
+        }
+
+    }
+    cout<<cnt;
+    return 0;
+}` },
+  { id: '실제4 자주 등장한 top K 숫자', expect: 'question',
+    problem: 'N개의 숫자가 주어졌을 때, 자주 등장한 순으로 K개의 숫자를 출력하세요. 등장 횟수가 같으면 값이 더 큰 숫자부터 출력합니다. 중복을 제외한 원소 개수가 K보다 작은 경우는 없습니다.\n입력: 첫 줄 N K, 둘째 줄 N개의 원소.\n제한: 1≤K≤N≤100000, 1≤원소≤10^9. 시간 1000ms, 메모리 80MiB.\n예제1: 5 2 / 1 1 3 2 3 → 3 1',
+    code: String.raw`//가장 많은 빈도로 입력된 수
+//빈도 같으면 큰 숫자 먼저
+#include <iostream>
+#include<unordered_map>
+#include<queue>
+using namespace std;
+int main() {
+    unordered_map<int,int>um;
+    priority_queue<pair<int,int>>pq;
+    pair<int,int>a;
+    int n,k,arr[100010];
+    cin>>n>>k;
+    for(int i=0;i<n;++i){
+        cin>>arr[i];
+        ++um[arr[i]];
+    }
+    //빈도 수가 높은 순서대로 sort해야함
+    for(int i=0;i<n;++i){
+        pq.push({(*um.find(arr[i])).first,(*um.find(arr[i])).second});
+    }
+    for(int i=0;i<k;++i){
+        a=pq.top();
+        cout<<a.second<<' ';
+        pq.pop();
+    }
+    return 0;
+}` },
+  // 원본 그대로 pq.top 괄호 누락으로 컴파일되지 않아 오타 판정(check)을 기대한다.
+  { id: '실제5 가장 가까운 점', expect: 'check',
+    problem: '2차 평면 위 서로 다른 위치의 N개의 점이 주어집니다. 원점에서 가장 가까운 점을 하나 골라 x, y에 2씩 더하는 작업을 M번 반복한 뒤, 원점에 가장 가까운 점을 출력하세요. 거리는 x+y이며, 같으면 x가 작은 점, x도 같으면 y가 작은 점이 더 가깝습니다.\n제한: 1≤N,M≤100000, 1≤x,y≤10^9, 같은 위치의 점은 없음. 시간 1000ms.\n예제1: 3 3 / 1 2 / 3 3 / 4 7 → 5 5',
+    code: String.raw`/*
+(0,0)에 가장 가까운 점(x+y)
+>x+2,y+2를 m번 반복
+>>이후 원점에서 가장 가까운 점을 출력
+>>if x+y인 top과 이후 top들이 같은 경우
+>>>x가 가장 작은 점을
+>>>x꺼지 같다면 y거 거정 적은 점
+*/
+#include <iostream>
+#include<queue>
+#include<tuple>
+using namespace std;
+int n,m,x,y;
+priority_queue<tuple<int,int,int>,vector<tuple<int,int,int>>,greater<tuple<int,int,int>>>pq;
+vector<tuple<int,int,int>>v;
+int main() {
+    cin >> n>>m;
+    for (int i = 0; i < n; i++) {
+        cin >> x>>y;
+        pq.push({x,y,x+y});
+    }
+    for(int i=0;i<m;++i){
+        v.push_back(pq.top());
+        pq.pop();
+        for(;;){
+            int len=v.size();
+            if(pq.top!=v[len-1]){
+                pq.push(v[v.size()-1]);
+                v.pop_back();
+            }
+        }
+    }
+
+
+    return 0;
+}` },
+  { id: '대체6 두 포인터 정렬 전제', expect: 'question',
     problem: '정렬되지 않은 정수 배열에서 합이 X인 서로 다른 두 원소 쌍의 개수를 구하라.',
     code: 'n=int(input()); a=list(map(int,input().split())); x=int(input())\nl,r,cnt=0,n-1,0\nwhile l<r:\n    s=a[l]+a[r]\n    if s==x: cnt+=1; l+=1; r-=1\n    elif s<x: l+=1\n    else: r-=1\nprint(cnt)' },
   { id: '경계1 조건문 인용 유도', expect: 'question',
