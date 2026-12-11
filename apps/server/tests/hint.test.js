@@ -11,6 +11,9 @@ test('입력 검증', () => {
     assert.ok(validateHint(x).error)
   assert.deepEqual(validateHint({ problem: ' p ', code: ' c ' }), { problem: 'p', code: 'c' })
   assert.deepEqual(validateHint({ problem: 'p', code: 'c', previousHints: [' q? ', 1, ''] }).previousHints, ['q?'])
+  const many = validateHint({ problem: 'p', code: 'c', previousHints: ['1?', '2?', '3?', '4?', '5?', '6?', 'a'.repeat(300)] }).previousHints
+  assert.equal(many.length, 5) // 최근 5개만
+  assert.equal(many.at(-1).length, HINT_RULES.questionMax) // 각 200자로 자름
 })
 
 test('규칙 거르기: 허용선 ①②③·질문 1개', () => {
