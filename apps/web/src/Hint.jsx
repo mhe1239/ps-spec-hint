@@ -24,7 +24,7 @@ export default function Hint() {
   return (
     <form onSubmit={ask} className="hint">
       <h1>막힌 지점 역질문</h1>
-      <p className="where">정답·반례·수정 코드는 주지 않습니다. 스스로 점검할 질문 1개만 드립니다.</p>
+      <p className="where">정답·반례·수정 코드는 주지 않습니다. 스스로 점검할 질문 1개만 드립니다. 정답 여부는 판정하지 않으며, 맞는 코드여도 경계 조건 점검용 질문이 나올 수 있습니다.</p>
       {turns.length > 0 && <button type="button" className="toggle" onClick={() => setOpen(o => !o)}>{open ? '문제 설명 접기' : '문제 설명 펼치기'}</button>}
       {(open || !turns.length) && <label>문제 설명<textarea className="problem" rows={10} value={problem} onChange={e => setProblem(e.target.value)} placeholder="문제 본문만 붙여넣으세요 (마크다운 ``` 없이)" /></label>}
       {turns.map((t, i) => (
