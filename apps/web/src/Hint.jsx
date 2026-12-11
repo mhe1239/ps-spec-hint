@@ -5,6 +5,7 @@ import { API_URL } from './api.js'
 export default function Hint() {
   const [problem, setProblem] = useState(''), [code, setCode] = useState('')
   const [turns, setTurns] = useState([]) // 브라우저 메모리에만 쌓는다: { code, text }
+  const [open, setOpen] = useState(true)
   const [error, setError] = useState(''), [busy, setBusy] = useState(false)
   async function ask(e) {
     e.preventDefault()
@@ -23,7 +24,8 @@ export default function Hint() {
     <form onSubmit={ask} className="hint">
       <h1>막힌 지점 역질문</h1>
       <p className="where">정답·반례·수정 코드는 주지 않습니다. 스스로 점검할 질문 1개만 드립니다.</p>
-      <label>문제 설명<textarea rows={5} value={problem} onChange={e => setProblem(e.target.value)} /></label>
+      {turns.length > 0 && <button type="button" onClick={() => setOpen(o => !o)}>{open ? '문제 설명 접기' : '문제 설명 펼치기'}</button>}
+      {(open || !turns.length) && <label>문제 설명<textarea className="problem" rows={10} value={problem} onChange={e => setProblem(e.target.value)} placeholder="문제 본문만 붙여넣으세요 (마크다운 ``` 없이)" /></label>}
       {turns.map((t, i) => (
         <div key={i}>
           <p>제출 {i + 1}</p>
@@ -31,7 +33,7 @@ export default function Hint() {
           <p className="answer">{t.text}</p>
         </div>
       ))}
-      <label>{turns.length ? '코드를 고쳐 다시 제출' : '현재 코드'}<textarea rows={10} value={code} onChange={e => setCode(e.target.value)} spellCheck={false} className="code" /></label>
+      <label>{turns.length ? '코드를 고쳐 다시 제출' : '현재 코드'}<textarea rows={16} value={code} onChange={e => setCode(e.target.value)} spellCheck={false} className="code" placeholder="코드만 붙여넣으세요 (마크다운 ``` 없이)" /></label>
       <button disabled={busy}>{busy ? '질문 만드는 중…' : '역질문 받기'}</button>
       {error && <p role="alert" style={{ color: '#b83232' }}>{error}</p>}
     </form>
