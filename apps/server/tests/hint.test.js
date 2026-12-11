@@ -10,6 +10,7 @@ test('입력 검증', () => {
     { problem: 'a'.repeat(HINT_RULES.problemMax + 1), code: 'a' }, { problem: 'a', code: 'a'.repeat(HINT_RULES.codeMax + 1) }])
     assert.ok(validateHint(x).error)
   assert.deepEqual(validateHint({ problem: ' p ', code: ' c ' }), { problem: 'p', code: 'c' })
+  assert.deepEqual(validateHint({ problem: 'p', code: 'c', previousHints: [' q? ', 1, ''] }).previousHints, ['q?'])
 })
 
 test('규칙 거르기: 허용선 ①②③·질문 1개', () => {

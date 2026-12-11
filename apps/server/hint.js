@@ -9,7 +9,8 @@ export function validateHint(input) {
   const p = problem.trim(), c = code.trim()
   if (!p || p.length > HINT_RULES.problemMax) return { error: `문제는 1~${HINT_RULES.problemMax}자로 입력하세요` }
   if (!c || c.length > HINT_RULES.codeMax) return { error: `코드는 1~${HINT_RULES.codeMax}자로 입력하세요` }
-  return { problem: p, code: c }
+  const prev = Array.isArray(input.previousHints) ? input.previousHints.filter(h => typeof h === 'string' && h.trim()).slice(-5).map(h => h.trim().slice(0, HINT_RULES.questionMax)) : []
+  return prev.length ? { problem: p, code: c, previousHints: prev } : { problem: p, code: c }
 }
 
 // 허용선 ①②③·질문 1개 위반 이유를 돌려준다. 빈 배열이면 통과.
@@ -72,12 +73,13 @@ export function clean(text) {
   return text.replace(/\*\*|__/g, '').replace(/^\s*\[[^\]]*\]\s*/gm, '').replace(/\s*\n\s*/g, ' ').replace(/^["'“”]+|["'“”]+$/g, '').trim()
 }
 
-export async function getHint({ problem, code }, log = () => {}) { // log: 검수 스크립트용 시도별 기록
+export async function getHint({ problem, code, previousHints = [] }, log = () => {}) { // log: 검수 스크립트용 시도별 기록
   if (!process.env.NVIDIA_API_KEY) throw Object.assign(Error('서버에 AI 키가 설정되지 않았습니다'), { status: 503 })
   const typo = await chat(TYPO_PROMPT, `[코드]\n${code}`)
   log({ typo })
   if (/^TYPO\b/i.test(typo)) return { type: 'check', text: CHECK_TEXT }
-  const input = `[문제]\n${problem}\n\n[코드]\n${code}`
+  const prev = previousHints.length ? `\n\n[이미 질문한 내용]\n${previousHints.join('\n')}\n이미 질문한 내용과 중복되지 않는 새로운 조건 결함만 1개 질문할 것.` : ''
+  const input = `[문제]\n${problem}\n\n[코드]\n${code}${prev}`
   for (let i = 0; i < HINT_RULES.attempts; i++) {
     const out = clean(await chat(GEN_PROMPT, input, 0.4))
     const rule = ruleViolations(out, code)
