@@ -61,7 +61,9 @@ h1 { margin: 0 0 4px; font-size: 1.6rem; }
 .hint .code { font-family: ui-monospace, Consolas, monospace; }
 .hint button { padding: 12px; font-size: 1rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
 .hint pre.code { margin: 0; padding: 10px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
-.hint .answer { padding: 14px; background: var(--card); border: 1px solid var(--accent); border-radius: 8px; }
+.hint .answer { padding: 14px; background: #eef4ff; border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 8px; }
 
 .hint textarea.problem { min-height: 200px; }
 .hint textarea.code { min-height: 320px; }
+
+.hint button.toggle { align-self: flex-start; padding: 2px 10px; font-size: 0.85rem; background: none; color: var(--muted, #666); border: 1px solid var(--line); }
